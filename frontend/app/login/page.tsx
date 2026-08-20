@@ -103,6 +103,10 @@ export default function LoginPage() {
 
           {/* Form */}
           <form onSubmit={handleSubmit} className="space-y-5" autoComplete="off">
+            {/* Fake hidden inputs to capture browser autofill attempts */}
+            <input type="text" name="fakeusernameremembered" style={{ display: "none" }} tabIndex={-1} autoComplete="off" />
+            <input type="password" name="fakepasswordremembered" style={{ display: "none" }} tabIndex={-1} autoComplete="off" />
+
             {/* Username */}
             <div>
               <label htmlFor="login-username" className="mb-1.5 block text-xs font-semibold uppercase tracking-wider text-slate-400">
@@ -116,13 +120,15 @@ export default function LoginPage() {
                 </div>
                 <input
                   id="login-username"
-                  name="auth_login_user"
+                  name="clinical_auth_user"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
                   placeholder="Enter your username"
                   className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-4 text-sm text-white placeholder-slate-500 outline-none transition-all duration-200 focus:border-sky-400/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-sky-400/20"
                   autoComplete="off"
+                  readOnly
+                  onFocus={(e) => e.target.removeAttribute("readonly")}
                   disabled={isLoading}
                 />
               </div>
@@ -141,13 +147,15 @@ export default function LoginPage() {
                 </div>
                 <input
                   id="login-password"
-                  name="auth_login_pwd"
+                  name="clinical_auth_pwd"
                   type={showPassword ? "text" : "password"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Enter your password"
                   className="w-full rounded-xl border border-white/10 bg-white/5 py-3 pl-11 pr-11 text-sm text-white placeholder-slate-500 outline-none transition-all duration-200 focus:border-sky-400/50 focus:bg-white/[0.07] focus:ring-2 focus:ring-sky-400/20"
                   autoComplete="new-password"
+                  readOnly
+                  onFocus={(e) => e.target.removeAttribute("readonly")}
                   disabled={isLoading}
                 />
                 <button

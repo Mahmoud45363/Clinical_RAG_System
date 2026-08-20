@@ -57,7 +57,7 @@ export function deleteCredential(username: string): void {
   localStorage.setItem(CREDENTIALS_KEY, JSON.stringify(filtered));
 }
 
-/* ─── Login / Session ─── */
+/* ─── Login / Session (Session-based, requires entry each visit) ─── */
 
 export function login(username: string, password: string): boolean {
   const credentials = getStoredCredentials();
@@ -66,7 +66,7 @@ export function login(username: string, password: string): boolean {
     (c) => c.username.toLowerCase() === trimmedUser.toLowerCase() && c.password === password
   );
   if (match) {
-    localStorage.setItem(
+    sessionStorage.setItem(
       SESSION_KEY,
       JSON.stringify({ username: match.username, loggedInAt: new Date().toISOString() })
     );
@@ -76,12 +76,15 @@ export function login(username: string, password: string): boolean {
 }
 
 export function logout(): void {
-  localStorage.removeItem(SESSION_KEY);
+  if (typeof window !== "undefined") {
+    sessionStorage.removeItem(SESSION_KEY);
+    localStorage.removeItem(SESSION_KEY);
+  }
 }
 
 export function getSession(): { username: string; loggedInAt: string } | null {
   if (typeof window === "undefined") return null;
-  const raw = localStorage.getItem(SESSION_KEY);
+  const raw = sessionStorage.getItem(SESSION_KEY);
   return raw ? JSON.parse(raw) : null;
 }
 
