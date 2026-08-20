@@ -200,3 +200,4 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 - The backend returns **generic error messages** to clients and logs detailed errors server-side only.
 - The LLM is configured with **temperature 0.2** for grounded, deterministic clinical answers.
 - The system prompt enforces that the LLM **never diagnoses or prescribes**.
+
