@@ -23,18 +23,20 @@ CHUNK_SIZE = 280
 CHUNK_OVERLAP = 80
 
 # LLM settings — low temperature for clinical grounded answers
-LLM_TEMPERATURE = 0.2
-LLM_MODEL = "llama-3.1-8b-instant"  # Groq-hosted model
+LLM_TEMPERATURE = 0
+LLM_MODEL = "openai/gpt-oss-120b"  # Groq-hosted model
 LLM_BASE_URL = "https://api.groq.com/openai/v1"
 
 # Vectorstore persistence directory
 CHROMA_PERSIST_DIR = os.path.join(os.path.dirname(__file__), "chroma_db")
 
 # PDF source document
-PDF_PATH = os.path.join(
-    os.path.dirname(__file__),
-    "..",
-    "impaired-visual-acuity-screening-final-recommendation.pdf",
+PDF_PATH = os.path.abspath(
+    os.path.join(
+        os.path.dirname(__file__),
+        "..",
+        "impaired-visual-acuity-screening-final-recommendation.pdf",
+    )
 )
 
 # Document metadata
