@@ -1,16 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useRouter } from "next/navigation";
 import ChatInput from "@/components/ChatInput";
 import AnswerCard from "@/components/AnswerCard";
 import SourcesPanel from "@/components/SourcesPanel";
 import TopKInspector from "@/components/TopKInspector";
 import LoadingState from "@/components/LoadingState";
 import { askQuestion, retrieveChunks, type AskResponse, type Source } from "@/lib/api";
+import { isAuthenticated, getSession, logout } from "@/lib/auth";
 
 type ActiveTab = "answer" | "chunks";
 
 export default function Home() {
+  const router = useRouter();
+  const [mounted, setMounted] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMode, setLoadingMode] = useState<"ask" | "retrieve">("ask");
   const [result, setResult] = useState<AskResponse | null>(null);
@@ -19,6 +23,23 @@ export default function Home() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("answer");
   const [error, setError] = useState<string | null>(null);
   const [selectedK, setSelectedK] = useState<number>(4);
+
+  const session = typeof window !== "undefined" ? getSession() : null;
+
+  useEffect(() => {
+    setMounted(true);
+    if (!isAuthenticated()) {
+      router.replace("/login");
+    }
+  }, [router]);
+
+  const handleLogout = () => {
+    logout();
+    router.push("/login");
+  };
+
+  if (!mounted || !isAuthenticated()) return null;
+
 
   const handleSubmit = async (question: string, k: number, mode: "ask" | "retrieve") => {
     setIsLoading(true);
@@ -55,6 +76,27 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900">
+      {/* User bar */}
+      <div className="flex items-center justify-between border-b border-slate-200 bg-white px-4 py-2.5 sm:px-6">
+        <div className="flex items-center gap-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-[10px] font-bold text-white uppercase">
+            {session?.username?.charAt(0) || "U"}
+          </div>
+          <span className="text-sm font-medium text-slate-700">
+            {session?.username || "User"}
+          </span>
+        </div>
+        <button
+          onClick={handleLogout}
+          className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 transition-all hover:border-red-200 hover:bg-red-50 hover:text-red-600"
+        >
+          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.5}>
+            <path strokeLinecap="round" strokeLinejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" />
+          </svg>
+          Logout
+        </button>
+      </div>
+
       {/* Disclaimer banner */}
       <div className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center">
         <p className="text-xs font-medium text-amber-800">
