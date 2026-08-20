@@ -13,18 +13,40 @@ export interface UserCredential {
 const CREDENTIALS_KEY = "clinical_rag_credentials";
 const SESSION_KEY = "clinical_rag_session";
 
+/* ─── Default seed credentials ─── */
+const DEFAULT_CREDENTIALS: UserCredential[] = [
+  {
+    username: "admin",
+    password: "admin1234",
+    createdAt: new Date().toISOString(),
+  },
+];
+
 /* ─── Credential Storage ─── */
 
 export function getStoredCredentials(): UserCredential[] {
-  if (typeof window === "undefined") return [];
+  if (typeof window === "undefined") return DEFAULT_CREDENTIALS;
   const raw = localStorage.getItem(CREDENTIALS_KEY);
-  return raw ? JSON.parse(raw) : [];
+  if (!raw) {
+    localStorage.setItem(CREDENTIALS_KEY, JSON.stringify(DEFAULT_CREDENTIALS));
+    return DEFAULT_CREDENTIALS;
+  }
+  try {
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) {
+      localStorage.setItem(CREDENTIALS_KEY, JSON.stringify(DEFAULT_CREDENTIALS));
+      return DEFAULT_CREDENTIALS;
+    }
+    return parsed;
+  } catch {
+    return DEFAULT_CREDENTIALS;
+  }
 }
 
 export function saveCredential(cred: UserCredential): void {
   const existing = getStoredCredentials();
   // Replace if username already exists
-  const filtered = existing.filter((c) => c.username !== cred.username);
+  const filtered = existing.filter((c) => c.username.toLowerCase() !== cred.username.toLowerCase());
   filtered.push(cred);
   localStorage.setItem(CREDENTIALS_KEY, JSON.stringify(filtered));
 }
@@ -39,13 +61,14 @@ export function deleteCredential(username: string): void {
 
 export function login(username: string, password: string): boolean {
   const credentials = getStoredCredentials();
+  const trimmedUser = username.trim();
   const match = credentials.find(
-    (c) => c.username === username && c.password === password
+    (c) => c.username.toLowerCase() === trimmedUser.toLowerCase() && c.password === password
   );
   if (match) {
     localStorage.setItem(
       SESSION_KEY,
-      JSON.stringify({ username, loggedInAt: new Date().toISOString() })
+      JSON.stringify({ username: match.username, loggedInAt: new Date().toISOString() })
     );
     return true;
   }
@@ -83,18 +106,18 @@ const nouns = [
 export function generateUsername(): string {
   const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
   const noun = nouns[Math.floor(Math.random() * nouns.length)];
-  const num = Math.floor(Math.random() * 999) + 1;
+  const num = Math.floor(Math.random() * 900) + 100;
   return `${adj}${noun}${num}`;
 }
 
-export function generatePassword(length: number = 16): string {
-  const upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
-  const lower = "abcdefghijklmnopqrstuvwxyz";
-  const digits = "0123456789";
-  const symbols = "!@#$%&*?";
+export function generatePassword(length: number = 14): string {
+  // Excluding confusing chars like 0, O, I, l, 1 to prevent typos
+  const upper = "ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const lower = "abcdefghjkmnpqrstuvwxyz";
+  const digits = "23456789";
+  const symbols = "!@#$%&*";
   const all = upper + lower + digits + symbols;
 
-  // Ensure at least one of each type
   let password = [
     upper[Math.floor(Math.random() * upper.length)],
     lower[Math.floor(Math.random() * lower.length)],
