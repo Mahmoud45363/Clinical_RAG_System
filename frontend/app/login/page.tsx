@@ -189,25 +189,6 @@ export default function LoginPage() {
               )}
             </button>
           </form>
-
-          {/* Divider */}
-          <div className="my-6 flex items-center gap-3">
-            <div className="h-px flex-1 bg-white/10" />
-            <span className="text-xs text-slate-500">Need credentials?</span>
-            <div className="h-px flex-1 bg-white/10" />
-          </div>
-
-          {/* Link to Admin */}
-          <p className="text-center text-sm text-slate-400">
-            Go to the{" "}
-            <a
-              href="/admin"
-              className="font-semibold text-sky-400 transition-colors hover:text-sky-300"
-            >
-              Credential Manager
-            </a>{" "}
-            to generate or create credentials.
-          </p>
         </div>
 
         {/* Footer text */}
