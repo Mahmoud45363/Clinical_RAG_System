@@ -1,0 +1,15 @@
+# Environment variables (contains secrets — never commit)
+.env
+
+# Chroma vectorstore persistence (large binary data)
+chroma_db/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/

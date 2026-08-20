@@ -1,0 +1,13 @@
+# Clinical RAG Backend — Python dependencies
+
+flask
+flask-cors
+python-dotenv
+langchain
+langchain-community
+langchain-openai
+langchain-chroma
+langchain-text-splitters
+fastembed
+pypdf
+chromadb
